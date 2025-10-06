@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>História do Futebol Mundial</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        /* Variáveis CSS para modo claro/escuro */
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --primary-color: #006400;
+            --secondary-color: #f8f9fa;
+            --accent-color: #ffcc00;
+            --card-bg: #f5f5f5;
+            --border-color: #dddddd;
+        }
+
+        .dark-mode {
+            --bg-color: #121212;
+            --text-color: #f5f5f5;
+            --primary-color: #4CAF50;
+            --secondary-color: #1e1e1e;
+            --accent-color: #ffd700;
+            --card-bg: #2a2a2a;
+            --border-color: #444444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        nav ul li a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .hero {
+            height: 80vh;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://placeholder-image-service.onrender.com/image/1920x1080?prompt=Est%C3%A1dio%20de%20futebol%20lotado%20com%20torcida%20animada%20em%20um%20jogo%20importante&id=28d17662-67a8-4cfb-bdee-429ee1a98917');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease-out 0.3s forwards;
+            opacity: 0;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: #333;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeInUp 1s ease-out 0.6s forwards;
+            opacity: 0;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .timeline-section {
+            padding: 5rem 2rem;
+            background-color: var(--secondary-color);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: var(--primary-color);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            animation: fadeIn 1s;
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background-color: white;
+            border: 4px solid var(--primary-color);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .timeline-item:nth-child(odd)::after {
+            right: -13px;
+        }
+
+        .timeline-item:nth-child(even)::after {
+            left: -13px;
+        }
+
+        .timeline-content {
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .timeline-content h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .timeline-img {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .slideshow-section {
+            padding: 5rem 2rem;
+            background-color: var(--bg-color);
+        }
+
+        .slideshow-container {
+            max-width: 1000px;
+            position: relative;
+            margin: auto;
+            height: 500px;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .slide {
+            display: none;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: fade 1.5s;
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-content {
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 600px;
+        }
+
+        .slide h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .prev, .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            width: auto;
+            padding: 16px;
+            margin-top: -22px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            transition: 0.6s ease;
+            border-radius: 0 3px 3px 0;
+            user-select: none;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .next {
+            right: 0;
+            border-radius: 3px 0 0 3px;
+        }
+
+        .prev:hover, .next:hover {
+            background-color: rgba(0,0,0,0.8);
+        }
+
+        .map-section {
+            padding: 5rem 2rem;
+            background-color: var(--secondary-color);
+        }
+
+        #world-map {
+            height: 500px;
+            max-width: 1000px;
+            margin: 0 auto;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .trophies-section {
+            padding: 5rem 2rem;
+            background-color: var(--bg-color);
+        }
+
+        .trophies-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .trophy-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            width: 300px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .trophy-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .trophy-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .trophy-content {
+            padding: 20px;
+        }
+
+        .trophy-content h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fade {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+
+        /* Responsividade */
+        @media screen and (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .timeline::after {
+                left: 31px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+            
+            .timeline-item:nth-child(odd)::after, 
+            .timeline-item:nth-child(even)::after {
+                left: 18px;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                display: none;
+                position: absolute;
+                top: 70px;
+                right: 0;
+                background-color: var(--primary-color);
+                width: 200px;
+                padding: 1rem;
+                border-radius: 0 0 0 8px;
+                box-shadow: -2px 4px 10px rgba(0,0,0,0.1);
+            }
+            
+            .menu-toggle {
+                display: block;
+                font-size: 1.5rem;
+                background: none;
+                border: none;
+                color: white;
+                cursor: pointer;
+            }
+            
+            nav.active ul {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Futebol História</div>
+        <nav>
+            <button class="menu-toggle">☰</button>
+            <ul>
+                <li><a href="#inicio">Início</a></li>
+                <li><a href="#linha-do-tempo">Linha do Tempo</a></li>
+                <li><a href="#slides">História</a></li>
+                <li><a href="#mapa">Mapa</a></li>
+                <li><a href="#trofeus">Troféus</a></li>
+            </ul>
+        </nav>
+        <button class="theme-toggle">🌙</button>
+    </header>
+
+    <section class="hero" id="inicio">
+        <h1>A História do Futebol Mundial</h1>
+        <p>Descubra a trajetória emocionante do esporte mais popular do planeta, desde suas origens até os dias atuais.</p>
+        <a href="#linha-do-tempo" class="btn">Explorar História</a>
+    </section>
+
+    <section class="timeline-section" id="linha-do-tempo">
+        <h2 class="section-title">Linha do Tempo do Futebol</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3>1863 - Fundação da FA</h3>
+                    <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Reuni%C3%A3o%20hist%C3%B3rica%20de%21funda%C3%A7%C3%A3o%20da%20Football%20Association%20na%20Inglaterra%20vitoriana&id=28d17662-67a8-4cfb-bdee-429ee1a98917"" alt="Fundação da Football Association na Inglaterra" class="timeline-img">
+                    <p>Fundação da Football Association na Inglaterra, estabelecendo as primeiras regras modernas do futebol.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3>1930 - Primeira Copa do Mundo</h3>
+                    <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Primeira%20Copa%20do%20Mundo%20no%20Uruguai%20com%20est%C3%A1dios%20cheios%20e%20jogadores%20hist%C3%B3ricos&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Primeira Copa do Mundo no Uruguai em 1930" class="timeline-img">
+                    <p>Uruguai sedia e vence a primeira Copa do Mundo da FIFA, derrotando a Argentina na final.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3>1958 - Brasil Campeão Mundial</h3>
+                    <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Sele%C3%A7%C3%A3o%20Brasileira%20de%201958%20com%20Pel%C3%A9%20jovem%20erguendo%20a%20ta%C3%A7a%20da%20Copa%20do%20Mundo&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Brasil campeão mundial de 1958 com Pelé" class="timeline-img">
+                    <p>O Brasil conquista sua primeira Copa do Mundo na Suécia, com um time liderado pelo jovem Pelé.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3>1970 - Brasil Tri Campeão</h3>
+                    <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Sele%C3%A7%C3%A3o%20Brasileira%20de%201970%20com%20Pel%C3%A9%20e%20Carlos%20Alberto%20comemorando%20o%20tri%20mundial&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Brasil tri campeão mundial em 1970" class="timeline-img">
+                    <p>Considerada uma das melhores seleções de todos os tempos, o Brasil conquista o tricampeonato no México.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3>1994 - Tetra brasileiro</h3>
+                    <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Sele%C3%A7%C3%A3o%20Brasileira%20de%201994%20com%20Rom%C3%A1rio%20e%20Bebeto%20comemorando%20o%20tetra%20mundial%20nos%20EUA&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Brasil tetra campeão mundial em 1994" class="timeline-img">
+                    <p>Após 24 anos, o Brasil volta a conquistar a Copa do Mundo nos Estados Unidos, com Romário e Bebeto.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3>2002 - Penta brasileiro</h3>
+                    <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Sele%C3%A7%C3%A3o%20Brasileira%20de%202002%20com%20Ronaldo%20Fen%C3%B4meno%20comemorando%20o%20penta%20mundial%20na%20Coreia%2FJap%C3%A3o&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Brasil penta campeão mundial em 2002" class="timeline-img">
+                    <p>Com Ronaldo Fenômeno em grande forma, o Brasil conquista o pentacampeonato na Copa do Mundo da Coreia/Japão.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slideshow-section" id="slides">
+        <h2 class="section-title">Momentos Históricos do Futebol</h2>
+        <div class="slideshow-container">
+            <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://placeholder-image-service.onrender.com/image/1000x500?prompt=Origem%20do%20futebol%20na%20Inglaterra%20vitoriana%20com%20jogadores%20em%20trajes%20hist%C3%B3ricos&id=28d17662-67a8-4cfb-bdee-429ee1a98917');">
+                <div class="slide-content">
+                    <h2>As Origens do Futebol</h2>
+                    <p>O futebol moderno surgiu na Inglaterra do século XIX, quando as primeiras regras foram codificadas pela Football Association em 1863. Antes disso, versões primitivas do jogo já eram praticadas em várias culturas ao redor do mundo.</p>
+                </div>
+            </div>
+            
+            <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://placeholder-image-service.onrender.com/image/1000x500?prompt=Primeira%20Copa%20do%20Mundo%20no%20Uruguai%20em%201930%20com%20est%C3%A1dio%20cheio&id=28d17662-67a8-4cfb-bdee-429ee1a98917');">
+                <div class="slide-content">
+                    <h2>A Primeira Copa do Mundo</h2>
+                    <p>Em 1930, o Uruguai sediou e venceu a primeira Copa do Mundo da FIFA. A competição contou com 13 seleções e consolidou o futebol como um esporte verdadeiramente global.</p>
+                </div>
+            </div>
+            
+            <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://placeholder-image-service.onrender.com/image/1000x500?prompt=Sele%C3%A7%C3%A3o%20Brasileira%20de%201958%20com%20Pel%C3%A9%20jovem%20comemorando%20gol&id=28d17662-67a8-4cfb-bdee-429ee1a98917');">
+                <div class="slide-content">
+                    <h2>O Nascimento de uma Lenda</h2>
+                    <p>Em 1958, um jovem de 17 anos chamado Pelé surgiu para o mundo durante a Copa da Suécia, marcando dois gols na final e ajudando o Brasil a conquistar seu primeiro título mundial.</p>
+                </div>
+            </div>
+            
+            <a class="prev">❮</a>
+            <a class="next">❯</a>
+        </div>
+    </section>
+
+    <section class="map-section" id="mapa">
+        <h2 class="section-title">Mapa das Conquistas do Brasil</h2>
+        <div id="world-map"></div>
+    </section>
+
+    <section class="trophies-section" id="trofeus">
+        <h2 class="section-title">Copas do Mundo do Brasil</h2>
+        <div class="trophies-container">
+            <div class="trophy-card">
+                <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Ta%C3%A7a%20Jules%20Rimet%20de%201958%20com%20bandeira%20do%20Brasil%20e%20jogadores%20comemorando&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Brasil campeão mundial de 1958" class="trophy-img">
+                <div class="trophy-content">
+                    <h3>1958 - Suécia</h3>
+                    <p>Primeiro título mundial do Brasil, com Pelé e Garrincha brilhando. Vitória por 5-2 sobre a Suécia na final.</p>
+                </div>
+            </div>
+            
+            <div class="trophy-card">
+                <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Ta%C3%A7a%20Jules%20Rimet%20de%201962%20com%20bandeira%20do%20Brasil%20e%20jogadores%20comemorando&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Brasil bicampeão mundial em 1962" class="trophy-img">
+                <div class="trophy-content">
+                    <h3>1962 - Chile</h3>
+                    <p>Bicampeonato mesmo com a lesão de Pelé. Garrincha foi o grande destaque da competição.</p>
+                </div>
+            </div>
+            
+            <div class="trophy-card">
+                <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Ta%C3%A7a%20Jules%20Rimet%20de%201970%20com%20bandeira%20do%20Brasil%20e%20jogadores%20comemorando&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Brasil tricampeão mundial em 1970" class="trophy-img">
+                <div class="trophy-content">
+                    <h3>1970 - México</h3>
+                    <p>Considerado o melhor time de todos os tempos. Brasil vence a Itália por 4-1 na final e conquista a taça Jules Rimet em definitivo.</p>
+                </div>
+            </div>
+            
+            <div class="trophy-card">
+                <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Ta%C3%A7a%20da%20Copa%20do%20Mundo%20de%201994%20com%20bandeira%20do%20Brasil%20e%20jogadores%20comemorando&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Brasil tetracampeão mundial em 1994" class="trophy-img">
+                <div class="trophy-content">
+                    <h3>1994 - Estados Unidos</h3>
+                    <p>Após 24 anos, o Brasil volta a ser campeão mundial com uma equipe liderada por Romário e Bebeto. Vitória nos pênaltis contra a Itália.</p>
+                </div>
+            </div>
+            
+            <div class="trophy-card">
+                <img src="https://placeholder-image-service.onrender.com/image/400x300?prompt=Ta%C3%A7a%20da%20Copa%20do%20Mundo%20de%202002%20com%20bandeira%20do%20Brasil%20e%20jogadores%20comemorando&id=28d17662-67a8-4cfb-bdee-429ee1a98917" alt="Brasil pentacampeão mundial em 2002" class="trophy-img">
+                <div class="trophy-content">
+                    <h3>2002 - Coreia/Japão</h3>
+                    <p>Com Ronaldo Fenômeno em grande forma, o Brasil conquista o pentacampeonato ao derrotar a Alemanha por 2-0 na final.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2023 História do Futebol - Todos os direitos reservados</p>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Modo claro/escuro
+        const themeToggle = document.querySelector('.theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        });
+
+        // Menu mobile
+        const menuToggle = document.querySelector('.menu-toggle');
+        const nav = document.querySelector('nav');
+        menuToggle.addEventListener('click', () => {
+            nav.classList.toggle('active');
+        });
+
+        // Slideshow
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        
+        function showSlides() {
+            for (let i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            slideIndex++;
+            if (slideIndex > slides.length) {slideIndex = 1}
+            slides[slideIndex-1].style.display = "flex";
+            setTimeout(showSlides, 5000); // Muda a cada 5 segundos
+        }
+        
+        // Controles do slideshow
+        document.querySelector('.next').addEventListener('click', () => {
+            plusSlides(1);
+        });
+        
+        document.querySelector('.prev').addEventListener('click', () => {
+            plusSlides(-1);
+        });
+        
+        function plusSlides(n) {
+            slideIndex += n;
+            if (slideIndex > slides.length) {slideIndex = 1}
+            if (slideIndex < 1) {slideIndex = slides.length}
+            for (let i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            slides[slideIndex-1].style.display = "flex";
+        }
+        
+        // Inicializar slideshow
+        showSlides();
+
+        // Mapa
+        function initMap() {
+            const map = L.map('world-map').setView([0, 0], 2);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Marcadores das conquistas do Brasil
+            const victories = [
+                { lat: 59.3293, lng: 18.0686, year: 1958, country: "Suécia", score: "5x2" },
+                { lat: -33.4489, lng: -70.6693, year: 1962, country: "Chile", score: "3x1" },
+                { lat: 19.4326, lng: -99.1332, year: 1970, country: "México", score: "4x1" },
+                { lat: 37.7749, lng: -122.4194, year: 1994, country: "EUA", score: "0x0 (3x2 pen)" },
+                { lat: 35.6762, lng: 139.6503, year: 2002, country: "Japão/Coréia", score: "2x0" }
+            ];
+            
+            victories.forEach(victory => {
+                L.marker([victory.lat, victory.lng])
+                    .addTo(map)
+                    .bindPopup(`<b>${victory.year} - ${victory.country}</b><br>Brasil ${victory.score}`)
+                    .openPopup();
+            });
+        }
+        
+        // Inicializar mapa quando a página carregar
+        window.onload = initMap;
+
+        // Animação de scroll suave para links internos
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
